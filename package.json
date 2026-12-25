@@ -1,0 +1,24 @@
+{
+  "name": "sala",
+  "version": "0.1.0",
+  "description": "Sala: QR ordering, waiter app, floor plan, kitchen display and website for cafes and restaurants",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js",
+    "demo": "DEMO=1 node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/",
+    "edge:install": "npm install --prefix edge && sh edge/fetch-model.sh m",
+    "edge": "node edge/agent.js",
+    "eval": "node edge/eval-synthetic.js",
+    "web:install": "npm install --prefix web",
+    "web:build": "npm run build --prefix web"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.12.0"
+  }
+}
