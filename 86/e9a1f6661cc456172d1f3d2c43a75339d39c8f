@@ -1,0 +1,21 @@
+README.md
+  s_5e10eaa7830148::t_83e62cfa7942f0 1-152
+docs/EDGE.md
+  s_5e10eaa7830148::t_6906b7483970ee 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "86e9a1f6661cc456172d1f3d2c43a75339d39c8f",
+  "prompts": {},
+  "sessions": {
+    "s_5e10eaa7830148": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0dcc83e-13b2-41e0-b596-131e61667cc2",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Boris Goshevski <94558903+RMXofficial@users.noreply.github.com>"
+    }
+  }
+}
