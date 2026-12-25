@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Евиденција</title>
+<link rel="icon" href="/static/icon.svg">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#121714;--panel:#1b221e;--ink:#eef0ea;--muted:#9aa39b;--line:#2b3530;--ok:#2f9a5f;--bad:#d0473a;--accent:#e07a4a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}
+header b{font-size:22px}#clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px;align-items:center}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.qr{background:#fff;border-radius:24px;padding:20px;text-align:center;color:#111;max-width:440px;margin:0 auto;width:100%}
+.qr svg{width:100%;height:auto;max-width:360px}
+.bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--accent);transition:width 1s linear}
+.pad{background:var(--panel);border-radius:24px;padding:20px;max-width:420px;margin:0 auto;width:100%}
+input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.keys button{font:inherit;font-size:26px;padding:18px 0;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.dots{display:flex;gap:10px;justify-content:center;margin:12px 0}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}.dots i.f{background:var(--ink)}
+#msg{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.75);font-size:40px;font-weight:800;text-align:center}
+#msg.ok div{color:#7ee2a8}#msg.bad div{color:#ff9a8f}
+.setup{max-width:520px;margin:10vh auto;padding:24px;background:var(--panel);border-radius:20px}
+.muted{color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<div class="setup" id="setup" hidden>
+  <h2>Поставување на таблет</h2>
+  <p class="muted">Во апликацијата (Евиденција → Таблет за влез) создадете нов таблет и отворете ја добиената адреса тука, или залепете го кодот:</p>
+  <input id="tok" placeholder="код на уредот"><p><button id="save" style="font:inherit;padding:10px 18px;border-radius:10px">Зачувај</button></p>
+</div>
+<div id="app" hidden style="display:contents">
+  <header><b id="venue">…</b><span id="clock"></span></header>
+  <main>
+    <div class="qr"><div id="qr">…</div><div style="font-weight:700;margin-top:8px">Скенирај со својот телефон</div><div class="muted" style="color:#555">Најавени во апликацијата Сала · кодот се менува на 30 секунди</div><div class="bar"><i id="bar"></i></div></div>
+    <div class="pad"><div style="font-weight:700;margin-bottom:8px">Или со телефон и PIN</div>
+      <input id="phone" inputmode="tel" placeholder="Телефон" autocomplete="off">
+      <div class="dots" id="dots"></div>
+      <div class="keys" id="keys"></div>
+    </div>
+  </main>
+</div>
+<div id="msg" hidden><div id="msgText"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+let token = location.hash.slice(1);
+try { if (token) { localStorage.setItem('kioskToken', token); history.replaceState(null, '', '/kiosk'); } else token = localStorage.getItem('kioskToken') || ''; } catch {}
+let pin = '', expires = 0, timer;
+const api = async (path, body) => {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Device': token }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || r.status); e.status = r.status; throw e; } return j;
+};
+function show(text, kind) { $('#msgText').textContent = text; $('#msg').className = kind; $('#msg').hidden = false; clearTimeout(show.t); show.t = setTimeout(() => ($('#msg').hidden = true), 3500); }
+async function refresh() {
+  try {
+    const c = await api('/api/kiosk/code');
+    $('#venue').textContent = `${c.venue} · ${c.device}`;
+    expires = c.expiresAt;
+    const q = qrcode(0, 'M'); q.addData(`${location.origin}/app#clock=${c.code}`); q.make();
+    $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  } catch (e) {
+    if (e.status === 401) { localStorage.removeItem('kioskToken'); return setup(); }
+    $('#qr').textContent = 'Нема врска со серверот…';
+  }
+  clearTimeout(timer); timer = setTimeout(refresh, Math.max(1000, expires - Date.now() + 200));
+}
+function tick() {
+  $('#clock').textContent = new Date().toLocaleTimeString('mk-MK', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  $('#bar').style.width = `${Math.max(0, Math.min(100, (expires - Date.now()) / 300))}%`;
+}
+function drawPad() {
+  $('#dots').innerHTML = [0, 1, 2, 3].map((i) => `<i class="${i < pin.length ? 'f' : ''}"></i>`).join('');
+  $('#keys').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map((k) => `<button data-k="${k}">${k}</button>`).join('');
+}
+$('#keys')?.addEventListener('click', async (e) => {
+  const k = e.target.closest('[data-k]')?.dataset.k; if (k == null) return;
+  if (k === '⌫') pin = pin.slice(0, -1);
+  else if (k === '✓') {
+    try {
+      const r = await api('/api/kiosk/clock', { phone: $('#phone').value, pin });
+      show(`${r.kind === 'in' ? '👋 Добредојде' : '🏁 Пријатно'}, ${r.name}\n${new Date(r.at).toLocaleTimeString('mk-MK', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit' })}`, 'ok');
+      $('#phone').value = '';
+    } catch (err) { show(err.message === 'locked' ? 'Премногу обиди. Почекајте.' : 'Погрешен телефон или PIN', 'bad'); }
+    pin = '';
+  } else if (pin.length < 8) pin += k;
+  drawPad();
+});
+function setup() {
+  $('#app').hidden = true; $('#setup').hidden = false;
+  $('#save').onclick = () => { token = $('#tok').value.trim(); try { localStorage.setItem('kioskToken', token); } catch {} start(); };
+}
+function start() { $('#setup').hidden = true; $('#app').hidden = false; drawPad(); refresh(); setInterval(tick, 1000); tick(); }
+token ? start() : setup();
+// keep the screen awake where supported
+navigator.wakeLock?.request('screen').catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Сала · AI лабораторија</title>
+<link rel="icon" href="/static/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111513;--panel:#191e1b;--panel-2:#1e2420;--ink:#ecefea;--muted:#959d95;--line:#2a312c;--accent:#e2754b;--ok:#4cc584;--bad:#f07364;--warn:#e7a43c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line)}
+h1{font:700 28px/1 'Fraunces',Georgia,serif;margin:0}h1 em{color:var(--accent);font-style:italic;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:18px 24px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+.stage{position:relative;background:#000;border-radius:18px;overflow:hidden;line-height:0}
+video,canvas{width:100%;display:block}canvas{position:absolute;inset:0;height:100%;cursor:crosshair}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.vids button{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;text-align:left;font:inherit;cursor:pointer}
+.vids button.on{border-color:var(--accent);background:#3a2219}.vids small{display:block;color:var(--muted);font-size:12px}
+.big{font:700 54px/1 'Fraunces',serif;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tbl div{border-radius:12px;padding:10px;border:1.5px solid}.tbl .free{border-color:var(--ok);background:#16291d}.tbl .occ{border-color:var(--bad);background:#3a1c19}
+.tbl b{font:700 20px 'Fraunces',serif;display:block}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 14px 'Manrope';cursor:pointer}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+input,select{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;width:100%}
+.log{max-height:220px;overflow:auto;font-size:13px}.log div{padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.log div:hover{color:var(--accent)}
+.muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.65);color:#fff;border-radius:10px;padding:6px 10px;font:600 13px 'Manrope';line-height:1.3}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+</style>
+</head>
+<body>
+<header><h1>AI <em>лабораторија</em></h1><span class="muted small">Како Сала брои пијалаци на шанк и препознава слободни маси од видео. Моделот (COCO-SSD / MobileNetV2, Apache-2.0) работи во прелистувачот; ништо не се праќа надвор.</span><span style="flex:1"></span><a class="btn" href="/app#cameras">← Камери</a></header>
+<div class="wrap">
+  <div>
+    <div class="stage"><video id="v" muted playsinline loop crossorigin="anonymous"></video><canvas id="c"></canvas><div class="status" id="status">Се вчитува моделот…</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="play">▶ Пушти</button><button class="btn" id="restart">⟲ Од почеток</button>
+      <label class="row small" style="width:auto"><input type="checkbox" id="boxes" checked style="width:auto"> сите детекции</label>
+      <label class="row small" style="width:auto">Модел <select id="engine" style="width:auto"><option value="coco">COCO-SSD (во прелистувач)</option><option value="dfine">D-FINE (локален компјутер)</option></select></label>
+      <span class="legend small muted"><span style="background:#4cc584"></span>слободна<span style="background:#f07364"></span>зафатена<span style="background:#e7a43c"></span>пијалак<span style="background:#7ea6d8"></span>лице</span>
+      <span style="flex:1"></span><span class="small muted" id="fps"></span></div>
+    <div class="vids" id="vids"></div>
+    <p class="small muted">Видеа: Mixkit и Pexels (бесплатни лиценци). Ова е демо со општ модел; за вистински објект моделот се дотренира на снимки од таа камера, а точноста се мери во пилот (Камери → Пилот).</p>
+  </div>
+  <aside>
+    <div class="panel" id="barPanel"><h3>Шанк: издадени пијалаци</h3><div class="big" id="total">0</div><div class="muted small">стабилни нови садови пред камерата (≥1 s)</div>
+      <div id="byClass" style="margin-top:10px"></div>
+      <div id="truth" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:#1e2420"><b>Видеото заврши.</b> Колку пијалаци навистина се издадени?
+        <div class="row" style="margin-top:6px"><input id="truthN" type="number" min="0" style="width:90px"><button class="btn p" id="truthGo">Спореди</button></div><div id="truthOut" class="small" style="margin-top:6px"></div></div>
+      <h3 style="margin-top:14px">Настани</h3><div class="log" id="log"><div class="muted">Уште нема.</div></div></div>
+    <div class="panel" id="tablePanel" hidden><h3>Сала: маси</h3><div class="row" style="margin-bottom:10px"><div class="big" id="freeN">–</div><div class="muted">слободни<br>од <b id="allN">–</b> маси</div></div>
+      <div class="tbl" id="tbls"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="auto">Автоматски маси</button><button class="btn" id="draw">✎ Нацртај маса</button><button class="btn" id="clear">Избриши</button></div>
+      <p class="small muted">„Автоматски“: моделот ги наоѓа масите во првите секунди. Може и рачно: влечете правоаголник околу маса со столчињата.</p></div>
+    <div class="panel"><h3>Испрати во Сала (тест edge)</h3>
+      <p class="small muted">Со токен од Камери → Поставување, оваа страница се однесува како локалниот компјутер: праќа пијалаци на камерата на шанкот и зафатеност на масите.</p>
+      <input id="tok" placeholder="токен за локален компјутер" autocomplete="off"><div class="row" style="margin-top:8px"><button class="btn" id="connect">Поврзи</button><span class="small" id="conn"></span></div>
+      <div id="mapping" class="small" style="margin-top:8px"></div></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+const VIDEOS = [
+  { file: 'bar-beer-tap', mode: 'bar', title: 'Точење пиво', sub: 'шанк, крупен план' },
+  { file: 'bar-pouring', mode: 'bar', title: 'Сипување пијалак', sub: 'шанк' },
+  { file: 'bar-team', mode: 'bar', barZone: [0, 0.62, 1, 0.38], title: 'Тим на шанк', sub: 'повеќе бармени' },
+  { file: 'waiter-serving', mode: 'bar', barZone: [0.05, 0.48, 0.9, 0.3], title: 'Келнер служи', sub: 'пијалаци на маса' },
+  // zones = calibration done once per camera at installation (KAM-07): [x, y, w, h] as fractions of the frame
+  { file: 'room-customers', mode: 'tables', title: 'Ресторан со гости', sub: '4 маси, статична камера', zones: [[0.504, 0.271, 0.199, 0.125], [0.504, 0.396, 0.223, 0.135], [0.504, 0.531, 0.269, 0.167], [0.504, 0.698, 0.316, 0.302]] },
+  { file: 'terrace-street', mode: 'tables', title: 'Тераса на улица', sub: '5 маси надвор', zones: [[0.00, 0.80, 0.13, 0.20], [0.22, 0.64, 0.19, 0.36], [0.33, 0.56, 0.13, 0.21], [0.40, 0.52, 0.09, 0.16], [0.44, 0.49, 0.09, 0.13]] },
+  { file: 'bar-busy', mode: 'bar', title: 'Полн бар', sub: 'гужва, многу чаши' },
+  { file: 'cafe-arch', mode: 'tables', title: 'Кафуле со огледало', sub: '1 минута, огледалото е исклучено', zones: [[0.44, 0.55, 0.36, 0.42], [0.0, 0.55, 0.2, 0.45]], ignore: [[0, 0.38, 0.14, 0.3]] },
+  { file: 'cafe-counter', mode: 'tables', title: 'Кафуле со пулт', sub: 'фиксна камера', zones: [[0.47, 0.5, 0.31, 0.5], [0.8, 0.55, 0.2, 0.45]] },
+  { file: 'cafe-order', mode: 'tables', title: 'Нарачка на пулт', sub: '1 маса', zones: [[0.57, 0.55, 0.43, 0.45]] },
+  { file: 'cafe-laptop', mode: 'tables', title: 'Маса со лаптоп', sub: '2 зони', zones: [[0.36, 0.45, 0.52, 0.5], [0.89, 0.4, 0.11, 0.6]] },
+  { file: 'cafe-window', mode: 'tables', title: 'Кафуле покрај прозорец', sub: '3 маси, тежок случај', zones: [[0.06, 0.55, 0.37, 0.45], [0.7, 0.48, 0.17, 0.24], [0.6, 0.7, 0.38, 0.3]] },
+  { file: 'room-empty', mode: 'tables', title: 'Празен ресторан', sub: '5 маси, сите слободни', zones: [[0.08, 0.56, 0.32, 0.41], [0.44, 0.54, 0.21, 0.18], [0.70, 0.52, 0.19, 0.16], [0.16, 0.48, 0.15, 0.08], [0.38, 0.47, 0.16, 0.07]] },
+];
+const $ = (s) => document.querySelector(s);
+const v = $('#v'), c = $('#c'), ctx = c.getContext('2d');
+const DRINK = { cup: 'Чаша', 'wine glass': 'Чаша за вино', bottle: 'Шише' };
+const DEFAULT_TYPE = { cup: 'beer', 'wine glass': 'wine', bottle: 'soda' };
+let model, cur, mode = 'bar', running = false, last = [], frames = 0, t0 = performance.now();
+let tracks = [], nextId = 1, counts = {}, events = [];
+// D-FINE is too heavy for this page: it replays what the edge agent saw (edge/eval.js --save), through the same code
+let replay = null, edgeLib = null, edgeState = null;
+const usingDfine = () => $('#engine').value === 'dfine' && replay && edgeLib;
+function resetEdge() {
+  edgeState = { next: 0, count: edgeLib && edgeLib.barCounter({ zone: cur.barZone }), occ: edgeLib && mode === 'tables' && cur.zones && edgeLib.tableOccupancy(cur.zones, { ignore: cur.ignore }) };
+}
+function stepDfine() {
+  const idx = Math.min(replay.frames.length - 1, Math.floor(v.currentTime * replay.fps));
+  if (idx + 1 < edgeState.next) resetEdge(); // the clip looped or was rewound
+  const W = v.videoWidth, H = v.videoHeight;
+  for (; edgeState.next <= idx; edgeState.next++) {
+    const dets = replay.frames[edgeState.next].map(([cls, score, x, y, w, h]) => ({ cls, score, box: [x, y, w, h] }));
+    last = dets.map((d) => ({ class: d.cls, score: d.score, bbox: [d.box[0] * W, d.box[1] * H, d.box[2] * W, d.box[3] * H] }));
+    if (mode === 'bar') {
+      for (const e of edgeState.count(dets, edgeState.next / replay.fps)) { counts[e.cls] = (counts[e.cls] || 0) + 1; const ev = { t: e.t, cls: e.cls, id: e.id }; events.unshift(ev); sendDispense(ev); renderBar(); }
+    } else if (edgeState.occ) { edgeState.occ(dets).forEach((n, i) => { if (zones[i]) zones[i].people = n; }); renderTables(); }
+  }
+}
+let zones = [], autoBuf = [], autoUntil = 0, drawing = null, drawMode = false;
+let edge = null;
+
+function iou(a, b) {
+  const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]), x2 = Math.min(a[0] + a[2], b[0] + b[2]), y2 = Math.min(a[1] + a[3], b[1] + b[3]);
+  const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+  return inter / (a[2] * a[3] + b[2] * b[3] - inter || 1);
+}
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function pick(vid) {
+  cur = vid; mode = vid.mode;
+  v.src = `/static/lab/videos/${vid.file}.mp4`;
+  v.loop = mode === 'tables'; // a bar clip is counted once, then compared with the true number
+  $('#truth').hidden = true;
+  tracks = []; counts = {}; events = []; zones = []; autoBuf = []; autoUntil = 0;
+  $('#barPanel').hidden = mode !== 'bar'; $('#tablePanel').hidden = mode !== 'tables';
+  renderVids(); renderBar(); renderTables();
+  v.play().then(() => { running = true; $('#play').textContent = '❚❚ Пауза'; }).catch(() => {});
+  if (mode === 'tables') {
+    if (vid.zones) { autoUntil = 999; zones = vid.zones.map(([x, y, w, h], i) => ({ id: i + 1, box: [x * 1280, y * 720, w * 1280, h * 720], norm: [x, y, w, h], hist: [], people: 0 })); }
+    else autoUntil = 0; // no calibration: try to find tables on the first frames
+  }
+  renderTables(); renderMapping();
+  replay = null; last = []; resetEdge();
+  fetch(`/static/lab/detections/${vid.file}.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (cur === vid) { replay = d; resetEdge(); } }).catch(() => {});
+}
+import('/lab/edge-lib.js').then((m) => { edgeLib = m; resetEdge(); });
+$('#engine').onchange = () => { $('#boxes').checked = $('#engine').value === 'coco'; pick(cur); running = true; };
+function renderVids() {
+  $('#vids').innerHTML = VIDEOS.map((x, i) => `<button data-i="${i}" class="${cur === x ? 'on' : ''}">${x.mode === 'bar' ? '🍺' : '🪑'} ${x.title}<small>${x.sub}</small></button>`).join('');
+}
+$('#vids').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) pick(VIDEOS[b.dataset.i]); };
+
+// ---------- bar: count new stable drink containers ----------
+function trackDrinks(preds) {
+  // class-agnostic tracking: COCO often flips the same glass between "cup" and "wine glass",
+  // so we match on position and decide the type by majority vote over the track's life
+  // one glass is often returned twice (as "cup" and "wine glass"): keep the strongest of overlapping boxes
+  const det = [];
+  for (const p of preds.filter((x) => DRINK[x.class] && x.score > 0.45).sort((a, b) => b.score - a.score)) if (!det.some((d) => iou(d.bbox, p.bbox) > 0.45)) det.push(p);
+  const W = v.videoWidth || 1280;
+  const center = (b) => [b[0] + b[2] / 2, b[1] + b[3] / 2];
+  for (const t of tracks) t.matched = false;
+  for (const d of det) {
+    let best = null, bs = 0;
+    for (const t of tracks) {
+      if (t.matched) continue;
+      const [ax, ay] = center(t.box), [bx, by] = center(d.bbox);
+      const near = 1 - Math.hypot(ax - bx, ay - by) / (W * 0.12);   // within ~12% of the frame width
+      const sc = Math.max(iou(t.box, d.bbox), near * 0.5);
+      if (sc > bs && sc > 0.15) { best = t; bs = sc; }
+    }
+    if (best) { best.box = d.bbox; best.hits++; best.misses = 0; best.matched = true; best.votes[d.class] = (best.votes[d.class] || 0) + 1; }
+    else tracks.push({ id: nextId++, box: d.bbox, hits: 1, misses: 0, matched: true, counted: false, votes: { [d.class]: 1 } });
+  }
+  for (const t of tracks) {
+    t.cls = Object.entries(t.votes).sort((a, b) => b[1] - a[1])[0][0];
+    if (!t.matched) t.misses++;
+    if (!t.counted && t.hits >= 5) { // ~1 s at 5 detections/s: a real glass, not a flicker
+      t.counted = true;
+      counts[t.cls] = (counts[t.cls] || 0) + 1;
+      const ev = { t: v.currentTime, cls: t.cls, id: t.id };
+      events.unshift(ev);
+      sendDispense(ev);
+      renderBar();
+    }
+  }
+  // keep lost tracks ~4 s so a glass hidden by a hand is not counted twice
+  tracks = tracks.filter((t) => t.misses < 22);
+}
+function renderBar() {
+  $('#total').textContent = Object.values(counts).reduce((a, b) => a + b, 0);
+  $('#byClass').innerHTML = Object.entries(DRINK).map(([k, l]) => `<div class="kv"><span>${l}</span><b>${counts[k] || 0}</b></div>`).join('');
+  $('#log').innerHTML = events.length ? events.slice(0, 50).map((e) => `<div data-t="${e.t}">${fmt(e.t)} · ${DRINK[e.cls]} #${e.id}</div>`).join('') : '<div class="muted">Уште нема.</div>';
+}
+$('#log').onclick = (e) => { const d = e.target.closest('[data-t]'); if (d) { v.currentTime = Math.max(0, Number(d.dataset.t) - 1.5); v.play(); } };
+
+// ---------- tables: zones + people inside ----------
+function autoZones(preds) {
+  for (const p of preds) if ((p.class === 'dining table' && p.score > 0.25) || (p.class === 'chair' && p.score > 0.35)) autoBuf.push({ box: p.bbox, cls: p.class });
+  if (++autoUntil < 20) return;
+  // tables first; if the model saw no tables (small/far tables), group chairs into seating areas instead
+  const tablesSeen = autoBuf.filter((b) => b.cls === 'dining table');
+  const source = tablesSeen.length >= 3 ? tablesSeen : autoBuf.filter((b) => b.cls === 'chair');
+  const merged = [];
+  for (const { box: b } of source) {
+    const m = merged.find((z) => iou(z.box, b) > 0.2 || (tablesSeen.length < 3 && Math.hypot(z.box[0] + z.box[2] / 2 - b[0] - b[2] / 2, z.box[1] + z.box[3] / 2 - b[1] - b[3] / 2) < Math.max(b[2], b[3]) * 1.6));
+    if (m) { m.n++; const x1 = Math.min(m.box[0], b[0]), y1 = Math.min(m.box[1], b[1]); m.box = [x1, y1, Math.max(m.box[0] + m.box[2], b[0] + b[2]) - x1, Math.max(m.box[1] + m.box[3], b[1] + b[3]) - y1]; }
+    else merged.push({ box: [...b], n: 1 });
+  }
+  const W = v.videoWidth, H = v.videoHeight;
+  zones = merged.filter((z) => z.n >= 2).sort((a, b) => a.box[0] - b.box[0]).map((z, i) => {
+    const [x, y, w, h] = z.box, px = w * 0.35, py = h * 0.6; // grow to include chairs and seated people
+    return { id: i + 1, box: [Math.max(0, x - px), Math.max(0, y - py), Math.min(W, w + 2 * px), Math.min(H, h + py * 1.6)], hist: [], people: 0 };
+  });
+  autoBuf = []; autoUntil = 999;
+  renderTables(); renderMapping();
+  replay = null; last = []; resetEdge();
+  fetch(`/static/lab/detections/${vid.file}.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (cur === vid) { replay = d; resetEdge(); } }).catch(() => {});
+}
+import('/lab/edge-lib.js').then((m) => { edgeLib = m; resetEdge(); });
+$('#engine').onchange = () => { $('#boxes').checked = $('#engine').value === 'coco'; pick(cur); running = true; };
+function occupancy(preds) {
+  const people = preds.filter((p) => p.class === 'person' && p.score > 0.4);
+  for (const z of zones) {
+    let n = 0;
+    for (const p of people) {
+      const [x, y, w, h] = p.bbox, cx = x + w / 2, cy = y + h * 0.75; // seated: lower body near the table
+      if ((cx > z.box[0] && cx < z.box[0] + z.box[2] && cy > z.box[1] && cy < z.box[1] + z.box[3]) || iou(z.box, p.bbox) > 0.2) n++;
+    }
+    z.hist.push(n); if (z.hist.length > 8) z.hist.shift();
+    const sorted = [...z.hist].sort((a, b) => a - b);
+    z.people = sorted[Math.floor(sorted.length / 2)]; // median over ~1.5 s: steady against flicker
+  }
+  renderTables();
+}
+let lastTablesHtml = '';
+function renderTables() {
+  const html = zones.map((z) => `<div class="${z.people ? 'occ' : 'free'}"><b>М${z.id}</b>${z.people ? `зафатена · ${z.people} 👤` : 'слободна'}</div>`).join('') || '<span class="muted small">Се бараат маси… (или нацртајте рачно)</span>';
+  if (html !== lastTablesHtml) { $('#tbls').innerHTML = html; lastTablesHtml = html; }
+  $('#freeN').textContent = zones.length ? zones.filter((z) => !z.people).length : '–';
+  $('#allN').textContent = zones.length || '–';
+}
+$('#auto').onclick = () => { zones = []; autoBuf = []; autoUntil = 0; renderTables(); };
+$('#clear').onclick = () => { zones = []; autoUntil = 999; renderTables(); renderMapping(); };
+$('#draw').onclick = () => { drawMode = !drawMode; $('#draw').classList.toggle('p', drawMode); autoUntil = 999; };
+const toVideo = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * v.videoWidth, (e.clientY - r.top) / r.height * v.videoHeight]; };
+c.onpointerdown = (e) => { if (drawMode && mode === 'tables') drawing = { a: toVideo(e), b: toVideo(e) }; };
+c.onpointermove = (e) => { if (drawing) drawing.b = toVideo(e); };
+c.onpointerup = () => {
+  if (!drawing) return;
+  const [x1, y1] = drawing.a, [x2, y2] = drawing.b;
+  if (Math.abs(x2 - x1) > 20 && Math.abs(y2 - y1) > 20) zones.push({ id: zones.length + 1, box: [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)], hist: [], people: 0 });
+  drawing = null; renderTables(); renderMapping();
+};
+
+// ---------- drawing ----------
+function draw() {
+  c.width = v.videoWidth || 1280; c.height = v.videoHeight || 720;
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.lineWidth = Math.max(2, c.width / 400); ctx.font = `600 ${Math.max(14, c.width / 60)}px Manrope, sans-serif`;
+  const box = (b, color, label, fill) => {
+    ctx.strokeStyle = color; ctx.strokeRect(...b);
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(...b); }
+    if (label) { const w = ctx.measureText(label).width + 12; ctx.fillStyle = color; ctx.fillRect(b[0], b[1] - 24, w, 24); ctx.fillStyle = '#111'; ctx.fillText(label, b[0] + 6, b[1] - 7); }
+  };
+  if (mode === 'tables') for (const z of zones) box(z.box, z.people ? '#f07364' : '#4cc584', `М${z.id} ${z.people ? `👤${z.people}` : 'слободна'}`, z.people ? 'rgba(240,115,100,.12)' : 'rgba(76,197,132,.10)');
+  if (drawing) box([Math.min(drawing.a[0], drawing.b[0]), Math.min(drawing.a[1], drawing.b[1]), Math.abs(drawing.b[0] - drawing.a[0]), Math.abs(drawing.b[1] - drawing.a[1])], '#e2754b');
+  if ($('#boxes').checked) for (const p of last) {
+    if (DRINK[p.class] && mode === 'bar') continue;
+    if (p.class === 'person') box(p.bbox, '#7ea6d8', '');
+    else if (p.class !== 'dining table' || mode === 'tables') box(p.bbox, 'rgba(255,255,255,.35)', `${p.class} ${Math.round(p.score * 100)}%`);
+  }
+  if (mode === 'bar') for (const t of tracks) if (t.misses < 3) box(t.box, t.counted ? '#e7a43c' : 'rgba(231,164,60,.5)', `${DRINK[t.cls]} #${t.id}${t.counted ? ' ✓' : ''}`);
+}
+
+async function loop() {
+  if (usingDfine() && running && v.readyState >= 2) {
+    stepDfine();
+    $('#fps').textContent = `${replay.model} · ${replay.fps} слики/с`;
+  } else if ($('#engine').value === 'coco' && model && running && v.readyState >= 2 && !v.paused) {
+    last = await model.detect(v, 40, 0.25);
+    if (mode === 'bar') trackDrinks(last); else { if (autoUntil < 20) autoZones(last); occupancy(last); }
+    frames++;
+    const dt = (performance.now() - t0) / 1000;
+    if (dt > 2) { $('#fps').textContent = `${(frames / dt).toFixed(1)} детекции/с`; frames = 0; t0 = performance.now(); }
+  }
+  draw();
+  setTimeout(loop, 180);
+}
+
+// ---------- optional: act as the edge agent for Sala ----------
+let presenceTimer;
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Device': edge.token }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+$('#connect').onclick = async () => {
+  const token = $('#tok').value.trim();
+  if (!token) return;
+  edge = { token };
+  try {
+    const cfg = await api('/api/edge/config');
+    edge.cfg = cfg; edge.bar = cfg.cameras.find((x) => x.kind === 'bar'); edge.floor = cfg.cameras.find((x) => x.kind === 'floor');
+    $('#conn').innerHTML = cfg.enabled ? `<span style="color:var(--ok)">✓ поврзано</span> · шанк: ${edge.bar ? edge.bar.name : '—'} · сала: ${edge.floor ? edge.floor.name : '—'}` : '<span style="color:var(--warn)">камерите се исклучени во Сала</span>';
+    try { localStorage.setItem('labToken', token); } catch {}
+    renderMapping();
+    clearInterval(presenceTimer);
+    presenceTimer = setInterval(sendPresence, 5000);
+    api('/api/edge/heartbeat', { cameras: cfg.cameras.map((x) => ({ id: x.id, ok: true })) }).catch(() => {});
+  } catch (e) { edge = null; $('#conn').innerHTML = `<span style="color:var(--bad)">${e.message}</span>`; }
+};
+function renderMapping() {
+  if (!edge?.floor) { $('#mapping').innerHTML = ''; return; }
+  const opts = edge.floor.zones.filter((z) => z.tableId).map((z) => `<option value="${z.id}">зона ${z.id} · маса #${z.tableId}</option>`).join('');
+  $('#mapping').innerHTML = zones.length ? `Поврзи ги масите од видеото со зоните во Сала:${zones.map((z, i) => `<div class="row" style="margin-top:4px"><span style="width:40px">М${z.id}</span><select data-map="${i}"><option value="">—</option>${opts}</select></div>`).join('')}` : '';
+  zones.forEach((z, i) => { const sel = $(`[data-map="${i}"]`); if (sel) { sel.value = z.zoneId || ''; sel.onchange = () => (z.zoneId = Number(sel.value) || null); } });
+}
+function sendDispense(ev) {
+  if (!edge?.bar || !edge.cfg.enabled) return;
+  api('/api/edge/dispense', { cameraId: edge.bar.id, events: [{ ts: Date.now(), type: DEFAULT_TYPE[ev.cls], confidence: 0.6 }] }).catch(() => {});
+}
+function sendPresence() {
+  if (!edge?.floor || !edge.cfg.enabled || mode !== 'tables') return;
+  const mapped = zones.filter((z) => z.zoneId).map((z) => ({ zoneId: z.zoneId, people: z.people }));
+  if (mapped.length) api('/api/edge/presence', { cameraId: edge.floor.id, zones: mapped }).catch(() => {});
+  api('/api/edge/heartbeat', { cameras: edge.cfg.cameras.map((x) => ({ id: x.id, ok: true })) }).catch(() => {});
+}
+try { $('#tok').value = localStorage.getItem('labToken') || ''; } catch {}
+
+v.addEventListener('loadedmetadata', () => { for (const z of zones) if (z.norm) z.box = [z.norm[0] * v.videoWidth, z.norm[1] * v.videoHeight, z.norm[2] * v.videoWidth, z.norm[3] * v.videoHeight]; });
+v.addEventListener('ended', () => { if (mode === 'bar') { $('#truth').hidden = false; $('#play').textContent = '▶ Пушти'; } });
+$('#truthGo').onclick = () => {
+  const real = Number($('#truthN').value), seen = Object.values(counts).reduce((a, b) => a + b, 0);
+  const acc = real ? Math.max(0, Math.round((1 - Math.abs(seen - real) / real) * 100)) : (seen ? 0 : 100);
+  $('#truthOut').innerHTML = `Камера: <b>${seen}</b> · вистински: <b>${real}</b> · точност <b style="color:${acc >= 90 ? 'var(--ok)' : acc >= 70 ? 'var(--warn)' : 'var(--bad)'}">${acc}%</b>`;
+  try { const h = JSON.parse(localStorage.getItem('labTruth') || '{}'); h[cur.file] = { seen, real, acc, at: Date.now() }; localStorage.setItem('labTruth', JSON.stringify(h)); } catch {}
+};
+$('#play').onclick = () => { if (v.paused) { v.play(); running = true; $('#play').textContent = '❚❚ Пауза'; } else { v.pause(); $('#play').textContent = '▶ Пушти'; } };
+$('#restart').onclick = () => { pick(cur); running = true; }; // keeps the calibrated table zones
+
+(async () => {
+  pick(VIDEOS[new URLSearchParams(location.search).get('v') ? Number(new URLSearchParams(location.search).get('v')) : 0]);
+  // the first weights download can stall on slow networks: retry with a timeout, fall back to CPU if WebGL fails
+  for (let attempt = 1; attempt <= 3 && !model; attempt++) {
+    try {
+      await tf.ready();
+      model = await Promise.race([cocoSsd.load({ base: 'mobilenet_v2' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 20000))]);
+    } catch (e) {
+      $('#status').textContent = `Обид ${attempt}: ${e.message}…`;
+      if (attempt === 2) await tf.setBackend('cpu').catch(() => {});
+    }
+  }
+  $('#status').textContent = model ? `Моделот е спремен · COCO-SSD · ${tf.getBackend()}` : 'Моделот не се вчита. Проверете ја интернет врската.';
+  if (model) setTimeout(() => ($('#status').hidden = true), 2500);
+  // the clip may have played (or ended) while the model was downloading: count it from the start
+  if (model) $('#restart').click();
+  loop();
+})();
+</script>
+</body>
+</html>

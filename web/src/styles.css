@@ -1,0 +1,16 @@
+/* additions on top of ../public/app.css, only for the Angular app */
+app-root{display:block}
+.vbar{display:flex;gap:4px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.vbar .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.vbar button{border:1px solid var(--line-2);background:var(--panel);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
+.vbar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px;overflow-x:auto}
+.kcol{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:10px}
+.kcard{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.kcard.late{border-color:var(--bad)}
+.gantt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;overflow-x:auto}
+.grow-row{display:grid;grid-template-columns:54px 1fr;align-items:center;min-width:640px;border-bottom:1px solid var(--line)}
+.grow-track{position:relative;height:36px}
+.grow-bar{position:absolute;top:4px;bottom:4px;border-radius:8px;background:var(--res);border:1.5px solid var(--res-b);font-size:12px;font-weight:700;padding:3px 6px;overflow:hidden;white-space:nowrap}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);font-weight:800;font-size:18px}

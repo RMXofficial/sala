@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "sala": {
+      "projectType": "application", "root": "", "sourceRoot": "src", "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts", "tsConfig": "tsconfig.json", "index": "src/index.html",
+            "styles": ["../public/app.css", "src/styles.css"],
+            "outputPath": { "base": "../public/ng", "browser": "" },
+            "baseHref": "/ng/",
+            "allowedCommonJsDependencies": ["qrcode"]
+          },
+          "configurations": {
+            "production": { "outputHashing": "all" },
+            "development": { "optimization": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "sala:build:development", "proxyConfig": "proxy.conf.json" }
+        }
+      }
+    }
+  }
+}
