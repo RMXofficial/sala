@@ -1,0 +1,191 @@
+edge/agent.js
+  s_5e10eaa7830148::t_106eb90104f7c7 1-106
+edge/detector.js
+  s_5e10eaa7830148::t_baacb75978a314 1-51
+edge/eval-synthetic.js
+  s_5e10eaa7830148::t_62ddd7e200f331 1-9
+edge/eval.js
+  s_5e10eaa7830148::t_5f9e38944e8f9c 1-56
+edge/fetch-model.sh
+  s_5e10eaa7830148::t_fe305057ba88a6 1-11
+edge/lib.js
+  s_5e10eaa7830148::t_cadc82aac50d99 1-86
+edge/package-lock.json
+  s_5e10eaa7830148::t_8d860339b12c51 1-229
+edge/package.json
+  s_5e10eaa7830148::t_bacb4addad7fc3 1-7
+edge/synthetic.js
+  s_5e10eaa7830148::t_c631939c95cece 1-53
+public/app.css
+  s_5e10eaa7830148::t_b0c54696b751a9 1-189
+public/app.html
+  s_5e10eaa7830148::t_8095e62291f59a 1-21
+public/app.js
+  s_5e10eaa7830148::t_3395f5ae42dfe3 1-1014
+public/guest.css
+  s_5e10eaa7830148::t_94724adb301ce4 1-59
+public/guest.html
+  s_5e10eaa7830148::t_079560f682f624 1-34
+public/guest.js
+  s_5e10eaa7830148::t_f00dbc25ace4d0 1-293
+public/icon.svg
+  s_5e10eaa7830148::t_e2d6d7442d49ab 1
+public/kiosk.html
+  s_5e10eaa7830148::t_736834ff87b52e 1-103
+public/lab/index.html
+  s_5e10eaa7830148::t_a95e7a16d5073e 1-352
+public/manifest.webmanifest
+  s_5e10eaa7830148::t_3469d0c77f8714 1-10
+public/ops1.js
+  s_5e10eaa7830148::t_7d0ad8815ae145 1-538
+public/ops2.js
+  s_5e10eaa7830148::t_aecc66e6db0d34 1-295
+public/ops3.js
+  s_5e10eaa7830148::t_d5052645e4b236 1-258
+public/sw.js
+  s_5e10eaa7830148::t_1ab144d07efde5 1-15
+scripts/backup.js
+  s_5e10eaa7830148::t_3804dd35625966 1-21
+scripts/edge-sim.js
+  s_5e10eaa7830148::t_93c1e84b82ff59 1-48
+scripts/fetch-lab-videos.sh
+  s_5e10eaa7830148::t_4b4e48973d5001 1-28
+src/alerts.js
+  s_5e10eaa7830148::t_b5a4f890deee3e 1-44
+src/auth.js
+  s_5e10eaa7830148::t_96ecc0fe4a7d4a 1-129
+src/cameras.js
+  s_5e10eaa7830148::t_71bfa52a908c50 1-403
+src/core.js
+  s_5e10eaa7830148::t_1895c2be156427 1-389
+src/db.js
+  s_5e10eaa7830148::t_f3b18771989b1d 1-317
+src/delivery.js
+  s_5e10eaa7830148::t_8c4084e51c9d59 1-104
+src/extras.js
+  s_5e10eaa7830148::t_5fc7a944ec540b 1-138
+src/fiscal.js
+  s_5e10eaa7830148::t_35b93f60222f15 1-36
+src/inventory.js
+  s_5e10eaa7830148::t_476ab5e7aca34f 1-376
+src/ocr.js
+  s_5e10eaa7830148::t_cf8d3762012cde 1-247
+src/payments.js
+  s_5e10eaa7830148::t_9d297e8b0d4b65 1-170
+src/pricing.js
+  s_5e10eaa7830148::t_bacdab0514a8d9 1-70
+src/printer.js
+  s_5e10eaa7830148::t_42c036790822ad 1-75
+src/reports.js
+  s_5e10eaa7830148::t_3750190af767f9 1-134
+src/reservations.js
+  s_5e10eaa7830148::t_0214a0e74d1e43 1-155
+src/routes2.js
+  s_5e10eaa7830148::t_9d1045f3b07e1f 1-395
+src/routes3.js
+  s_5e10eaa7830148::t_e002be0536bf54 1-106
+src/routes4.js
+  s_5e10eaa7830148::t_9de9f5e476b4c9 1-16
+src/seed.js
+  s_5e10eaa7830148::t_875d449c80a18e 1-265
+src/server.js
+  s_5e10eaa7830148::t_308748a397d0bc 1-780
+src/site.js
+  s_5e10eaa7830148::t_752ff993ca7bae 1-170
+src/staff.js
+  s_5e10eaa7830148::t_e0913fc7981b34 1-403
+src/time.js
+  s_5e10eaa7830148::t_fcc9ead2918741 1-32
+test/api.test.js
+  s_5e10eaa7830148::t_505da2e614f242 1-158
+test/edge.test.js
+  s_5e10eaa7830148::t_128111da05e251 1-43
+test/phase2.test.js
+  s_5e10eaa7830148::t_a7125938c648f3 1-264
+test/phase3.test.js
+  s_5e10eaa7830148::t_406185fdd1a93f 1-178
+test/security.test.js
+  s_5e10eaa7830148::t_82878fb4733287 1-71
+web/angular.json
+  s_5e10eaa7830148::t_a5552a3736276a 1-31
+web/package-lock.json
+  s_5e10eaa7830148::t_67d9b0f259e22d 1-6956
+web/package.json
+  s_5e10eaa7830148::t_1feeeb16559eea 1-26
+web/proxy.conf.json
+  s_5e10eaa7830148::t_dd03b36241f3d6 1
+web/src/app/app.ts
+  s_5e10eaa7830148::t_0d28c17f37a359 1-52
+web/src/app/core.ts
+  s_5e10eaa7830148::t_092dcfbfd5afc3 1-96
+web/src/app/pages/camera-setup.ts
+  s_5e10eaa7830148::t_6a3df284b73fcc 1-108
+web/src/app/pages/catalog.ts
+  s_5e10eaa7830148::t_cb2f4737a4dbd8 1-124
+web/src/app/pages/floor.ts
+  s_5e10eaa7830148::t_c07afe88a6e1ec 1-62
+web/src/app/pages/kds.ts
+  s_5e10eaa7830148::t_31b8a3142dad33 1-63
+web/src/app/pages/login.ts
+  s_5e10eaa7830148::t_c97c06c20d1646 1-35
+web/src/app/pages/menu.ts
+  s_5e10eaa7830148::t_c0b2a2b90b1acc 1-115
+web/src/app/pages/more.ts
+  s_5e10eaa7830148::t_06d29f643d4038 1-14
+web/src/app/pages/office.ts
+  s_5e10eaa7830148::t_65272cd6ce8f3e 1-111
+web/src/app/pages/order.ts
+  s_5e10eaa7830148::t_b8e5a68555e2bd 1-87
+web/src/app/pages/pay.ts
+  s_5e10eaa7830148::t_d0d3e36dc8580f 1-59
+web/src/app/pages/profile.ts
+  s_5e10eaa7830148::t_bb0282fe2afce6 1-54
+web/src/app/pages/receiving.ts
+  s_5e10eaa7830148::t_a7f06e2f52ca27 1-175
+web/src/app/pages/reports.ts
+  s_5e10eaa7830148::t_34f2f4f50fbe95 1-43
+web/src/app/pages/reservations.ts
+  s_5e10eaa7830148::t_8c4beecd2b4f26 1-76
+web/src/app/pages/settings.ts
+  s_5e10eaa7830148::t_b9e707d2e7ad9c 1-72
+web/src/app/pages/stock.ts
+  s_5e10eaa7830148::t_6d56a0b4451903 1-54
+web/src/app/pages/table-panel.ts
+  s_5e10eaa7830148::t_e81bc17fe5c006 1-79
+web/src/app/pages/tables.ts
+  s_5e10eaa7830148::t_08673c97334d65 1-72
+web/src/app/pages/team.ts
+  s_5e10eaa7830148::t_928d4c76f7da11 1-101
+web/src/app/pages/today.ts
+  s_5e10eaa7830148::t_350d64ee14e5cb 1-54
+web/src/app/pages/waitlist.ts
+  s_5e10eaa7830148::t_5aefe9fda76c4b 1-39
+web/src/app/routes.ts
+  s_5e10eaa7830148::t_bc2e3d8ef290cc 1-54
+web/src/app/variants.ts
+  s_5e10eaa7830148::t_fa17d2d61f512a 1-13
+web/src/index.html
+  s_5e10eaa7830148::t_a05f1bd27f306a 1-13
+web/src/main.ts
+  s_5e10eaa7830148::t_6201d80c4c9969 1-6
+web/src/styles.css
+  s_5e10eaa7830148::t_00a23d6906cf03 1-16
+web/tsconfig.json
+  s_5e10eaa7830148::t_4daec089d15afa 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "46e42859545cfaecce61cb948b64ecbcf4d71400",
+  "prompts": {},
+  "sessions": {
+    "s_5e10eaa7830148": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0dcc83e-13b2-41e0-b596-131e61667cc2",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Boris Goshevski <94558903+RMXofficial@users.noreply.github.com>"
+    }
+  }
+}
