@@ -1,5 +1,7 @@
 # Sala — café and restaurant management with AI invoice reading and camera checks
 
+[![CI](https://github.com/RMXofficial/sala/actions/workflows/ci.yml/badge.svg)](https://github.com/RMXofficial/sala/actions/workflows/ci.yml)
+
 > **Note:** a personal portfolio project, not a commercial product. All businesses, people and figures in it are demo data.
 
 Sala runs a small café or restaurant from one Node.js server: QR ordering, a waiter app, floor plan, kitchen display, stock and recipes, payments, reservations, shifts and reports. Two AI features sit on top of that core:
@@ -52,7 +54,7 @@ flowchart LR
 4. A person confirms every line. Nothing is booked automatically.
 5. An invoice can also be compared with a goods receipt that is already booked, to show quantity and price differences.
 
-In demo mode a fixed sample is returned and no API call is made.
+In demo mode a fixed sample is returned and no API call is made, unless `OCR_DRIVER=claude` is set.
 
 ### Table occupancy and bar counting ([edge/](edge/))
 
@@ -78,7 +80,7 @@ The synthetic run is useful because it shows a weakness: with some seeds, droppe
 
 ## Quick start
 
-Requires Node.js 22.13 or newer.
+The server and tests require Node.js 22.13 or newer. Building the Angular client requires 22.22.3+, 24.15+ or 26+.
 
 ```bash
 npm install
